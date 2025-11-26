@@ -1,0 +1,11 @@
+com\delicias\webintegrado\controller\UserController.class
+com\delicias\webintegrado\config\SecurityConfig.class
+com\delicias\webintegrado\controller\ProductController.class
+com\delicias\webintegrado\service\ProductService.class
+com\delicias\webintegrado\model\User.class
+com\delicias\webintegrado\repository\ProductRepository.class
+com\delicias\webintegrado\repository\UserRepository.class
+com\delicias\webintegrado\controller\ViewController.class
+com\delicias\webintegrado\model\Product.class
+com\delicias\webintegrado\service\UserService.class
+com\delicias\webintegrado\WebIntegradoApplication.class

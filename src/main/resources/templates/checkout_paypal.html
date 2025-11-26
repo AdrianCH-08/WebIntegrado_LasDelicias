@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Pago con PayPal (Sandbox)</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container my-5">
+    <h3>Confirmar pago</h3>
+
+    <p>Monto en PEN: <strong th:text="${amountPen}"></strong></p>
+    <p>Monto convertido a USD (PayPal): <strong th:text="${amountUsd}"></strong></p>
+
+    <div id="paypal-button-container" style="margin-top:18px;"></div>
+
+    <pre id="result" style="background:#f6f6f6;padding:10px;margin-top:20px;max-height:300px;overflow:auto;"></pre>
+</div>
+
+<!-- Inyecta valores desde Thymeleaf de forma segura -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    // clientId (trimmed) y monto en USD (numérico)
+    const PAYPAL_CLIENT_ID = /*[[${#strings.trim(clientId)}]]*/ '';
+    const AMOUNT_USD = /*[[${amountUsd}]]*/ 10.00; // número
+    /*]]>*/
+</script>
+
+<script>
+    (function() {
+        // Validaciones básicas
+        if (!PAYPAL_CLIENT_ID) {
+            console.error('PayPal clientId vacío. Revisa application.properties y CheckoutController.');
+            document.getElementById('result').textContent = 'Error: clientId de PayPal no configurado.';
+            return;
+        }
+
+        console.log('PAYPAL_CLIENT_ID (trimmed):', PAYPAL_CLIENT_ID);
+        console.log('AMOUNT_USD:', AMOUNT_USD);
+
+        // Construye URL seguro para el SDK usando encodeURIComponent
+        const sdkUrl = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(PAYPAL_CLIENT_ID) + '&currency=USD';
+        const s = document.createElement('script');
+        s.src = sdkUrl;
+        s.async = true;
+
+        s.onload = function() {
+            waitForPaypalAndRender();
+        };
+        s.onerror = function(e) {
+            console.error('Falló la carga del SDK de PayPal', e);
+            document.getElementById('result').textContent = 'No se pudo cargar PayPal SDK. Revisa consola.';
+        };
+        document.head.appendChild(s);
+
+        // Espera a que window.paypal esté disponible y luego renderiza botones
+        function waitForPaypalAndRender() {
+            if (window.paypal && typeof window.paypal.Buttons === 'function') {
+                renderPaypalButtons();
+            } else {
+                setTimeout(waitForPaypalAndRender, 100);
+            }
+        }
+
+        // Función que renderiza el botón con tus handlers backend
+        function renderPaypalButtons() {
+            paypal.Buttons({
+                style: {
+                    layout: 'vertical',
+                    color:  'blue',
+                    shape:  'rect',
+                    label:  'paypal'
+                },
+                createOrder: function(data, actions) {
+                    // Llama a tu backend para crear la orden (devuelve orderId)
+                    return fetch('/api/paypal/create-order', {
+                        method: 'post',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ amount: Number(AMOUNT_USD).toFixed(2), currency: 'USD' })
+                    }).then(function(res) {
+                        if (!res.ok) {
+                            return res.text().then(t => { throw new Error('create-order failed: ' + t); });
+                        }
+                        return res.json();
+                    }).then(function(data) {
+                        if (!data || !data.orderId) throw new Error('No orderId en respuesta');
+                        return data.orderId;
+                    });
+                },
+
+                    onApprove: function(data, actions) {
+                        console.log("Pago aprobado, capturando...");
+
+                        return fetch('/api/paypal/capture-order/' + data.orderID, {
+                            method: 'post'
+                        })
+                            .then(res => res.json())
+                            .then(capture => {
+                                console.log("CAPTURE OK:", capture);
+
+                                // 👇👉 AQUÍ REDIRIGES A TU INDEX 👈👇
+                                window.location.href = "/";
+                                // O si tu index está en /index.html:
+                                // window.location.href = "/index.html";
+                            })
+                            .catch(err => {
+                                console.error("Error capturando:", err);
+                                document.getElementById("result").textContent = "Error capturando pago.";
+                            });
+                    }
+                ,
+
+                onCancel: function (data) {
+                    document.getElementById('result').textContent = 'Pago cancelado por el usuario.';
+                },
+
+                onError: function (err) {
+                    document.getElementById('result').textContent = 'Error en PayPal SDK: ' + err;
+                    console.error('PayPal onError', err);
+                }
+            }).render('#paypal-button-container');
+        }
+    })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

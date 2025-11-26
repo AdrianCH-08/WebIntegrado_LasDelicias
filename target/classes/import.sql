@@ -1,0 +1,4 @@
+INSERT INTO product (name, description, price, image_url, stock) VALUES
+                                                                     ('Tarta de Chocolate Delux', 'Tarta de tres capas de chocolate negro con crema de cacao.', 25.50, '/torta_chocolate.jpg', 10),
+                                                                     ('Pan de Masa Madre Integral', 'Pan horneado artesanalmente, 100% masa madre y harina integral.', 8.99, '/torta_chocolate.jpg', 50),
+                                                                     ('Cupcakes de Vainilla (6 unid.)', 'Caja de 6 cupcakes suaves con cobertura de crema de vainilla.', 15.00, '/torta_chocolate.jpg', 20);

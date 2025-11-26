@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <title>Boleta - Las Delicias</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #222; margin: 24px; }
+        .header { text-align:center; margin-bottom:18px; }
+        .logo { font-size:28px; color:#d9534f; font-weight:700; }
+        .meta { margin-bottom:18px; font-size:14px; }
+        .meta div { margin:4px 0; }
+        table { width:100%; border-collapse: collapse; margin-top:10px; font-size:13px; }
+        th, td { border: 1px solid #ddd; padding:8px; vertical-align: middle; }
+        th { background:#f8f8f8; text-align:left; }
+        .total { text-align:right; font-weight:700; font-size:15px; margin-top:12px; }
+        .footer { margin-top:26px; font-size:12px; color:#666; text-align:center; }
+        .small { font-size:12px; color:#666; }
+        .empty { text-align:center; color:#888; padding:18px 0; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div class="logo">Las Delicias</div>
+    <div class="small">Pastelería artesanal — Boleta de pago</div>
+</div>
+
+<div class="meta">
+    <div><strong>Nro de orden:</strong> <span th:text="${orderId}">ORDER123</span></div>
+    <div><strong>RUC:</strong> <span th:text="${ruc}">20123456789</span></div>
+    <div><strong>Cliente:</strong> <span th:text="${buyerName}">Juan Pérez</span></div>
+    <div><strong>Fecha:</strong> <span th:text="${date}">2025-11-25</span></div>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th style="width:60%;">Artículo</th>
+        <th style="width:10%;">Cantidad</th>
+        <th style="width:15%;">Precio unitario (S/)</th>
+        <th style="width:15%;">Importe (S/)</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <!-- Si no hay items mostramos mensaje -->
+    <tr th:if="${#lists.isEmpty(items)}">
+        <td class="empty" th:colspan="4">No hay artículos</td>
+    </tr>
+
+    <!-- Lista de artículos -->
+    <tr th:each="it : ${items}">
+        <td th:text="${it.name}">Torta de chocolate</td>
+        <td th:text="${it.qty}">1</td>
+        <td th:text="${it.unit}">47.70</td>
+        <td th:text="${it.line}">47.70</td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="total">
+    Total: <span th:text="${total}">S/ 0.00</span>
+</div>
+
+<div class="footer">
+    Las Delicias — Gracias por su compra.<br/>
+    Si necesita soporte, contáctenos.
+</div>
+</body>
+</html>
+
